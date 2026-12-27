@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Suhani's 25 hunt</title>
+<meta name="claude:search" content="A birthday treasure hunt for Suhani's 25th. She reads one riddle at a time, can ask for up to two hints, and types the word from the tag on each gift she finds to unlock the next clue. A night-sky page with a row of 25 moons that fill in as gifts are found. Also called a scavenger hunt or clue game.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=Figtree:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  /* One night-sky world, single theme by choice. One narrow column for a phone:
+     moons (progress) on top, the clue as the hero, hints, then the tag word. */
+  color-scheme: dark;
+  --sky: #141a3a;
+  --sky-deep: #0c1028;
+  --panel: #1f2752;
+  --line: #36407a;
+  --ink: #f3efe2;
+  --ink-soft: #b4b9d6;
+  --moon: #f6d77a;
+  --moon-ink: #2a2208;
+  --warn: #ff9d8a;
+  --font-display: "Bricolage Grotesque", "Trebuchet MS", system-ui, sans-serif;
+  --font-body: "Figtree", system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; min-height: 100%; }
+body {
+  background: var(--sky-deep);
+  background-image: radial-gradient(120% 70% at 50% 0%, var(--sky) 0%, var(--sky-deep) 70%);
+  background-attachment: fixed;
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: 17px;
+  line-height: 1.5;
+}
+#stars { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 0; }
+main {
+  position: relative; z-index: 1;
+  max-width: 30rem; margin: 0 auto;
+  padding: 28px 20px 48px;
+  display: flex; flex-direction: column; gap: 24px;
+}
+header { display: flex; flex-direction: column; gap: 14px; }
+.brand { font-family: var(--font-display); font-weight: 700; font-size: 1.05rem; letter-spacing: 0.01em; color: var(--ink-soft); margin: 0; }
+.brand b { color: var(--moon); font-weight: 700; }
+
+.moons { display: flex; flex-wrap: wrap; gap: 5px; align-items: center; margin: 0; padding: 0; list-style: none; }
+.moons li { width: 11px; height: 11px; border-radius: 50%; border: 1.5px solid var(--line); }
+.moons li.found { background: var(--moon); border-color: var(--moon); }
+.moons li.now { border-color: var(--moon); box-shadow: 0 0 0 3px rgba(246, 215, 122, 0.22); }
+.moons li.dinner { border-style: dashed; }
+.moons li.gap { flex-basis: 100%; width: auto; height: 0; border: 0; }
+.count { margin: 0; color: var(--ink-soft); font-size: 0.9rem; font-variant-numeric: tabular-nums; }
+
+.view { display: flex; flex-direction: column; gap: 20px; }
+.view[hidden] { display: none; }
+.eyebrow { margin: 0; font-size: 0.85rem; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--moon); font-variant-numeric: tabular-nums; }
+h1 { font-family: var(--font-display); font-weight: 700; font-size: 2.3rem; line-height: 1.08; margin: 0; text-wrap: balance; }
+.lede { margin: 0; color: var(--ink-soft); }
+.clue {
+  margin: 0;
+  font-family: var(--font-display); font-weight: 500;
+  font-size: 1.5rem; line-height: 1.3;
+  text-wrap: pretty; overflow-wrap: break-word;
+}
+.hints { display: flex; flex-direction: column; gap: 10px; }
+.hint {
+  margin: 0; padding: 12px 14px;
+  background: var(--panel); border-left: 3px solid var(--moon); border-radius: 4px 10px 10px 4px;
+  overflow-wrap: break-word;
+}
+.hint span { display: block; font-size: 0.78rem; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-soft); margin-bottom: 2px; }
+
+form { display: flex; flex-direction: column; gap: 10px; }
+label { font-size: 0.9rem; font-weight: 600; color: var(--ink-soft); }
+.row { display: flex; gap: 10px; }
+input[type="text"] {
+  flex: 1; min-width: 0;
+  font: 600 1.15rem var(--font-body); letter-spacing: 0.12em; text-transform: uppercase;
+  color: var(--ink); background: var(--sky-deep);
+  border: 1.5px solid var(--line); border-radius: 12px; padding: 13px 14px;
+}
+input[type="text"]::placeholder { color: #6b74a6; letter-spacing: 0.04em; text-transform: none; font-weight: 400; }
+button {
+  font: 600 1rem var(--font-body); cursor: pointer;
+  border-radius: 12px; padding: 13px 18px; border: 1.5px solid transparent;
+}
+.primary { background: var(--moon); color: var(--moon-ink); }
+.ghost { background: transparent; color: var(--ink); border-color: var(--line); align-self: flex-start; }
+.wide { width: 100%; }
+input:focus-visible, button:focus-visible { outline: 3px solid var(--moon); outline-offset: 2px; }
+.msg { margin: 0; min-height: 1.5em; color: var(--warn); font-weight: 500; }
+.small { margin: 0; font-size: 0.9rem; color: var(--ink-soft); }
+
+.bigmoon { width: 96px; height: 96px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #fff3c4, var(--moon) 60%, #d9b655); box-shadow: 0 0 60px rgba(246, 215, 122, 0.35); }
+.photo { display: block; max-width: 100%; max-height: 62vh; border-radius: 14px; border: 1.5px solid var(--line); background: var(--panel); }
+.photo[hidden] { display: none; }
+.gallery { display: flex; flex-direction: column; gap: 14px; }
+@media (prefers-reduced-motion: no-preference) {
+  .view:not([hidden]) { animation: rise 0.35s ease-out; }
+  @keyframes rise { from { transform: translateY(8px); opacity: 0.4; } to { transform: none; opacity: 1; } }
+}
+</style>
+</head>
+<body>
+<canvas id="stars" aria-hidden="true"></canvas>
+<main>
+  <header>
+    <p class="brand">Suhani's <b>25</b> hunt</p>
+    <ol class="moons" id="moons" aria-hidden="true"></ol>
+    <p class="count" id="count">0 of 25 found</p>
+  </header>
+
+  <section class="view" id="view-start">
+    <h1>Twenty-five gifts. Most of them are hiding.</h1>
+    <p class="lede">You get one clue at a time. Every gift has a tag with a word on it. Type that word here to unlock the next clue.</p>
+    <form id="start-form">
+      <label for="start-word">Ask your family for the starting word</label>
+      <div class="row">
+        <input type="text" id="start-word" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Starting word">
+        <button class="primary" type="submit">Begin</button>
+      </div>
+      <p class="msg" id="start-msg" role="status"></p>
+      <p class="small">Already playing and lost your place? Type the word from the last tag you found.</p>
+    </form>
+  </section>
+
+  <section class="view" id="view-clue" hidden>
+    <p class="eyebrow" id="clue-num">Clue 1</p>
+    <p class="clue" id="clue-text"></p>
+    <div class="hints" id="hints"></div>
+    <button class="ghost" type="button" id="hint-btn">Give me a hint</button>
+    <form id="tag-form">
+      <label for="tag-word">Found it? Type the word on its tag</label>
+      <div class="row">
+        <input type="text" id="tag-word" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Word on the tag">
+        <button class="primary" type="submit">Unlock</button>
+      </div>
+      <p class="msg" id="tag-msg" role="status"></p>
+    </form>
+  </section>
+
+  <section class="view" id="view-found" hidden>
+    <div class="bigmoon" id="found-moon" aria-hidden="true"></div>
+    <img class="photo" id="found-photo" alt="A photo of you, unlocked by this find" hidden>
+    <h1 id="found-title">Found it.</h1>
+    <p class="lede" id="found-line"></p>
+    <button class="primary wide" type="button" id="next-btn">Next clue</button>
+  </section>
+
+  <section class="view" id="view-end" hidden>
+    <div class="bigmoon" aria-hidden="true"></div>
+    <h1>Twenty found. Nothing else is hidden.</h1>
+    <p class="lede">The last five will come to you at dinner tonight. Put the phone down and go enjoy your birthday.</p>
+    <p class="lede" id="end-hints"></p>
+    <div class="gallery" id="end-gallery"></div>
+  </section>
+</main>
+
+<script>
+const HUNT = {"salt": "suhani-25-hunt", "steps": [{"c": "8u/m7T7O4hD0hVvdc7j4Qw+ThPnJDjWY5PQxfuKoFDmfFDzr46S86UMx7BowsTCplLec5Sx4w3WlPxFBf5p7JDOKQZrOsxodccXKI4VzuHZ8mjK2q26sqcPbvJABuQ+cG71VMxlz3ILkf/cd4EzAcUf7EvhxNLZkzormQGyb6pMqevqd42o8JKtlfoWtOoPGLRRub5E0ixlJIZ57VOoV/T1ffpAo1G0ekj9RpFqAaNU0eH90T9UDgR9h1Tp/hhSZz+XWO2Cpp83UnrXchy0rRJdZJcQUvBKFNr4nSZooQhyjYW9nkn4pa8SUmFBDJTqB78pyWv0EkAIGPVOnhUoCEtWNUt5MAZblPFSxuqq3648yxISk4h4CH59mBmeNw1Vm4n0OdTjnJeKW7soqRO7GN9Wu3OSld9sOPJM/ooDXnikCgyk=", "m": "qNfdtWoivRjaQpGTdL4PLfcZDWThL723u7e/kWQOo29IuQQHzLZminzbKY1WAtsMPwNrq/Wx0YTQ+n/ZZTRTV+o9mBl6PJKWRpisf6wRokgTUO55cB8MBc8ChEwRhYhiIuJ7nRqVossEMDBElxhtzCKhdz6JbRbxC472nRkpabz0Fqz47ZCVd4Cf1lvOkgSQ9BOK4aPizDS78bHO1LvnZp5oP5DH4lT+ErHCGJypALEa07T4hjBaioDo2tnzqrxrtOHSM80zGR1lK7T5hme12ZWH1jwasfp8xR3OnPS60Eebt9cvnl/R/qTIIJ3tY+jJPV9XLs/NRzdiIsiDM8lSC375nj8Urh9nhL3QhSdDRi1zrBStUUGdXBnruv79hwG0Pkhe6Pvs0U9XeDJdvcBZr+EMmhtXCyIzy0HU6CR51C9VUb0="}, {"c": "xfKKjuevfNjLlauovk2upDTIFCO+T0wrWz3SJ9DW7GyZygE72l95x9UmWQMnLCwQvVQLdMR3Q64dRgwihImSYm4BHdZARjObPS3s6GJrBFsCGKjQk32zrIXakI6EiTs8PJxnv/c/ah02cWZiFTFera7hq1qTiYdubt5of0C0dT4scd4+/s+4Ed12aeDJPjfDuCRNz3gv7otGt6rSn5gKhP3paPMZUBpzMi9hbHoGS7tcFgE2frJpxXSqgiShVX3toyp8cc8HqmD4JpJEh3wyPbmSBOeia4wC9PbWdoPpjda4XW39Rga3iMd2xrizdVwl9svURztPsP5IbqvUUNO8", "m": "qNfdtWoivRjaQpKTdL4PLfcZDWThL629oPm/xGcEriNZ7AJe1PdlimCeJotXVZJ5Pw1v5fv+2Ijd9T7KJDBbFvFy3FA7NZ2UAt2jKr9Qp0EQUPlrcx5LS64XhgMUhcZ6K6d21Qubo91NcjNF2BwszmmjOn/FZB3zRdu5oQ02IP3wH7O38oOUYouf11LIlwWQ8RnPr/Tmz3WyubfYhL/lMp1gIpCKqlf/VbOAWdaoEfBIkvrUgngX1MXqy4Sk4rw/nv3dIYg+XARlJ/bhjnP5mJCDmjNVoah8kgjZwKeQ1UnYntQ+gQ2a9rzEdIXpNrHJJ1sZXdTETjAreILGPclH"}, {"c": "VBBwm2vSzkOBm//zikgljfR374CwDhVQ4ZDy7sch+H+byFLRBLJQtE1CytnLSPcmXQlXojyHusqfV+nwGbzT6XiUk363YdL6Ci92V3aUeRlZviuSgT2YCjHX7zvU1YGXEUy9JR2iwlPjplhVyKKV0AQSBXYvpNqr7suKI+0gutJe9meuGGgxSLamm8g0mIYvEJoT4cAdZA6SGzE/Aqi4JWy9iz7oRnZsNJ6FVEiUcbiHiCXL1on8uxQllylflZv+3vJcfL02KV29NyUgTm0sf5pPqDz0KiVdA1/aoAnTTlrLLH0d2lnT1bA80TA0DdarALDcy+DHV1o5KZPd+GG+l4YpD6cyhbtz7FIIpdE=", "m": "qNfdtWoivRjaQpOTdL4PLfcZDWThL7ut4f+plmsOpSAcvwBC2Kd8jjKPLcxAD9VNPQcuqf6x0YjK+TCWJBZfV+Nyx0w7PomcXImtZe0VtVQbUPp9ZFtMSq4LjxVQl4llJadg0wXU75VNMjMd2k5thQ/kZDKGYkPxQtv5hxcvaPngWfrU7YOOd4qfgRrbnAPdt1ai4een3nupuaXR1r/vdo8hLZ+I/RXgVPKaGNakEfRJhfPJwy9ajcWt1dP0obxutPzcK4h7CAZtYrqixTK30NXAzHJXjrtvhAOMnaen0QbW2JETng2a8rWUc8Tqf7uIPF8UD9/RVXliYsrbe44aXTmw1T07tQpziaqQi3o="}, {"c": "kCGD6Ec0u5DB9TCJ8LTXr7PrNTRcL24EPORPtNCmqXPipDNH/HncDdyoT9lsv3WVEmZHs8bd5cy4a9FOpB6OApXJedYRHbXu6mcxluhO9NG7Eh/1TPX1xvLFvYI74HZHosyYmgsvL/cbZRuVbewiln8IrPCMdEXoBTfRc/5Vmc9mEZemY8fPr7pSLwUeG9HCVqIRc2hsDHFu98EJboqABGKHdGho8Hd2cXTJZSHE7xwBfImuB0GCZHNmM0R4Uf47Pq+YhXo5t7Q6RcMBnCCMki6/C1zhFjUoRFsXmhYG2U6OFRbDGvCXzxHPFt2+F8HQYRoGLFvVt9VMj68hxbOFIV12/2mkYlNFJo5qFeGODsX4qdawEC7EgLeMdyP9pVKwe5FVrXbvlF5lJwGRg7D14QUnIKVDs3+EFQAiAY6Fv+3Dy951Of7wkNBafLRJUk68", "m": "qNfdtWoivRjaQpSTdL4PLfcZDWThL7uwpLejimoW6z1TowQH3Lkun3qSO8xaBcdfNEZ5rfTj2cHc4jrKfS9UEqI7xxlvMpCZDomtf74ZsgAeH/t2PhpMQa4Bi0wBkY9sPqk16QWerMBNZDNJ2AclyDChfyzHYkOlX5T11QwzZbzhFKjy/YzSI6TR2BrFmgfVuROV6vH+h3Oz9qCd0LL8e5ptI4PLqkH/VeDOStGuXLNIkuWagnZGnYa6xsKmu/NwrfPJM4A+EhsuJbigy3qkmt3C1BAcor14lhmLneSn2wzV1tg121mZ8vCMb5Hxc+aIAVVXCdPGTTx/LITKdo9fXXLhkj19r1km1vic4WhNTGthoRTsRkiADw7w+7OcySr7JQ4b6vb7214fZj1JvdpeurVYnhFKBXFqwlvL6HZ8lSEaH6wJsNinocS15xCpTE34"}, {"c": "aXFRtgSmuL3Xmios6P6waFYXLbxxt8wKbcHPcKywLKFxRV4KJv+atzs2swcTGjCp66T97JGAX83CkntHU04VdA0LvY4XdMYUSp/vtbmX7zYisB2iodyOlDjL2Srs+dgmF9v/RNVdtf/VbS5Wye8aH3rN9CE1Wnph3nFmguKlrBa448ck6dF062kfJ1Eu4BlQdEHWRisTzDc0SIaIQLaah91asUckIyEMs36N8DaVnQ1DwIO1emzoEJQ1H6odhyBTeGZVQK0=", "m": "qNfdtWoivRjaQpWTdL4PLfcZDWThL6SwqOS/hSYCqm9IpAAH179vjHOPaI1cD5JYPgBooPSx147XtD7ZdCUFV8c/2lg7NpScQJziMqxe5AxaUuQpPEECB88CzgsYhZQpJ+Y1zguPudEEMC1NnBws1SKhYD6VbV/xEZS7lBYuYvTzAfr894yZI4bX1F+W0UCQux7RrbmnhUS96bTchLTvMoZgKpCJ7RX5VbOMWdS0X+YAmP7bjSMVk42nz9+mtvk9t/2VZZA="}, {"c": "2KtD6KVYyEDxgOZ9a2Rx8HOmmWh6soMygRhGq6pUAkrqlDsQ5LhLwnebyx68g1xITv9ofZkAy7S2Ffpa31cg4Tg+iNyKFEGY8vH9NZRbMFlQAQTtZzYd1zBH5uCBs0h3HQK1Jv+ov0X61yPdVWHpx2la+53vxdNGMqKpGoJ9A8sY1OqDcI+YlsZVQJ8ttADiIEyzEkmD9YrXWV1IrNy/iLGpmbvcyDYLQ62OcKMpD6j8o66/uUC4jJrbThqGkDmWElVWXfpsMmqP3mffb8RHYOyXyzwez12YThVeh470mRPtIOcp0Vmd", "m": "qNfdtWoivRjaQpaTdL4PLfcZDWThL6as4eWlimEc5W9loxwH3bhijzKSPMxGBZJVPhN85fTwzs+Z1THcJC5VFe02zRlyM9yJRpSxf6Ufs1MfUPl2eh5QBf0KlhgJxI5oOadh0h+ZpdwJMDJY2B0jhz7kdy2UIg79X9nzxFphIL7bA/r/+ZHcYsXcyUjFikzE+B+Pr+LpwzS17eTTwazrYNZtI5CR70a3SPuLGNKoR/pOlLbIjDlY1sfkg5Tu6r4n/bDvL4h7EA5uY/jph3e7mKuNmTlVt7N6jRmLjOKm1w3e1tgv1Q+M"}, {"c": "kx8fIEzn07mIe89ZYAR/LUkJUN7NnpBovE/Vq5OqHo4m3pLk2SE40ryGs8YWjQPdxSkfMkUgBA8gPhJG6zYCrKuIK25y8suIPk8kSIlwrdN4oD4SmsPavBQ5w4++OKByJu4xpYCQblCvVpz3vzhj+OSl1BLw7Y/rRy2CoBZ+/za8nIborV7II1XZFkg2YWH8EK9nUeV6tDWiPoCIOtzYXJy2ZY3ccVqonBixiKOockioiOdd6yzgKm8I9DGIvlPMWuf7HI55hyWvkOJ19YR6iu8tFd/h1oMUUbbwACyCCq2P3PQJkRqEwiYNuRPhIjtMfgsRRNY7nGepvjwSVmA6QCyp3wYtVuhiVHrF6Tb9AtIv/nff4btMt64to/e2", "m": "qNfdtWoivRjaQpeTdL4PLfcZDWThL7a9tbetimkboypO7BlP2rlry3OYK4lBGd1eKEoup+TlnJXR/SyYay5fV+shlE10fZuUWJjiJqIF5kFaEulsah5QBekRhxxQi4gpOOJ00QOOtJdNWS8MkQdt0C71fn+TZEnxDZ7ogVg0ZrzrGK/luJKUbIvanErIgQ3A8ROR4eLrznXwuarY3K6uZpkhMZmC+FC3RfybGM2tVPZQ3bSWw3Rdycfyg5TFsP1vuvfJNMF7Hw5ia/HzxTL61IPCkzMHtbJyiwjYwKeC1gzJk5E/lEiCt7GIbMTtcOjcJ1sDXdbMUDw0LsaPMYMIG2bjnEQwshkkg6/QiWVFTTh8rRStVl+TWBntuvzP"}, {"c": "vHWkTurt0YO1rB++Rqbcte4gRtZ+ZtH1mTMtuWTQSNF+OFI36uksLBNV2HqtA2401j9pJaRHUHSpa3wIl6RvnaA90e6gNUE0T1oJEup17laH7fVMFY8DV8nO/q4Xhftm4REds3Clq/VHipwRn+H7lPUh1OjeQtvaybpdRvwdcHn9NxkWUQGwtbd/4nbyUd2o2oOCuaG+JQPWw7WyUV/8qXvjYHqWeAlQB5Bcr+Rai/FaDWe5w9Gjb8tcudQDPB24aYZjB2JeziXssrUwfgKmBglyR74MCz1jNXGh5dY7b7/SkgpXHXEzo4S3COdWg3iLsyeGoRDqc13bOgdsdOvIdGUeWHFA2tvD8ZJGcQ==", "m": "qNfdtWoivRjaQpiTdL4PLfcZDWThL7a3tOXslGMduCBSrQUH1rthn3qeO8xeA9BeMBR36bHm1ITL8X/BazUaFe0gxlZsfZqPS5iuJu0RqERaAulsawlMBfwCnAkcncgpHuhx3BPaudEIYj4MkQdtxmfvcyjHbV6jFo36mVg0brzmH7+364qZb5PazxaJkgLUuQKL5vCnyHq5ub3S0frgd4BkNNGP60PyHOeBGNmoR/YAkffZiHgX1MXqy4ek4rw/ifreZ4EyHh1hdf3hhzL8y8evgz8YpPQ/yU2JhrX3hEmZu8Q2lkzW5PCTYZbmZKfKKhRXMdXKTXlqYYXBdMtSXC7j3XEwswNhn/ac1A=="}, {"c": "xkSzkW+5TqSyzoKLixIifbLp++clyHlFFofTMQHoZOncaHtuKqwP+zspRaIki13GEn2l9B2u0TVK1NZKu3xtB6wbHAN5/gZJho+YcFVHjkSfrFYF9c7FB5UvGKiStoYuhz2fJspB2GZfZZjaN6L2NykwSvwdQs6pGQ+m1QoV3Bv+7Afz4ppnF/fdcalp8KDe2bmxrAC+AcetKkcKTNvSdqzOkykc52GFRybLQmedEBym2hmuA67svnO8C9JR67z600JFxpVIRL/PzUEtc1Hx5L64jeRbWclCQMuhDkeI1Xh5cTWQ9li2MugqG7x9ggxqE5qLgDTvqOzDUcWwLWJKV0kCoQ==", "m": "qNfdtWoivRjaQpmTdL4PLfcZDWThL674ifK+icXHuG9erQ4LladinmHbKcxGGNNIOAhp5fzwzorc4HGYVyFDV+smlF96LojTDqmqOqNQoU9aB+R9bB4CUeYCmkwDi5R9auhznR6SpNcKMDdFjhE+i2fgeDvHYEO+FNv3mg8+crzmH7v5uJuTdsXR00jEkgDc4FaU4Pbrwzr+teSfzOusKNYjBJiV4Vz5HLjOS8quUvgO09jVlHoVj42t0dOmvPM9qfrUNIh7DwNlYuSgiGa11o6FniZK5/Y9xwWZzL31nDrTmdQo206d+KOBdMqiWKfcb1MZXdPRCHleYo7KYctTTXLhww=="}, {"c": "r3YgxGE0oXFqnU6JdWxyW5uKPLTFI6oj+N6GvWpMTF5f34oobUcFAIky3pWIhNYr9m8XqF/aOflRSP389s7bcZt7MzNE3nN8OrUlcli817f+YY0GSZZa0u1hc+nAmdEjqzkQD9SUNlPnUqCzRQ7n5Z74+EEfkP7mgD5MGXU++QiolbDt6fOYzCXvqyRwPPdoEJtU/B8T/zAFXr+owI0X7qMpilobSPevhRJCK50zGjYyTf/2XiIqi6KXHp1GC2+sM+PM1dHQWt0oJ5d4LjiFHZLWeO/sjAO+fLlSM9LuJQw=", "m": "qNfdtWoivRjaQpGPeLxOIu4JSnz7Lc2KoPa4gSYNozpXpElL1LZpjjKPJ8xUC9NHMEZjpOPn3cHN4X/ZbClDFqI4lFN6PIXdTZWqOuNQh0EQFax5dhJbRK4IjwUbxJBoLu90zw/aoNgecTdJnBU/hyTpfjrJLgDxXZOq10J7Is7zBLXz+cKRYsXc1FLM30zA+BjD6fHuw3O5uarc0LLnPNQtZtOPuBetHLGlUcqiWfZO0/jPwyVbmYajg9Xqt+94qbybAoZ7DA5jbPH0yXn92ZGDj3IQs689iwzfhu77nBQ="}, {"c": "/0ZH0USOa4Gma6XVSWhoo4oMhPv5npXYCFAHz+OI1EXgEXNEVDzcMR5T2orQBHxlmjogMXghqlZXJIOipPSkg3aCAo8tJK9tNgPpQY7TOXje51qzIHvVethClMzzaZbRPOpys2Eoom+qEMXnmu9IaVqjybuRSW/z1LSon360GiTVoG7AoqABrdvbV7ybh0XmnUJx2IJ/TzGdnxpParXVz+rJqmxOzSpZOQBsZtv0bml7BMrd595VvVml/eoW3awl/iCsLgJeOZTiu27IrZ8l0vmba+oCzfjhrtHJ1BgnxAMTHA5NKvRyEvJh", "m": "qNfdtWoivRjaQpGOeLxOIu4JSnz7Lc2MqfLsi2gDsm9foAZU0KMugnzbPIRbGZJEPhN9oLHm1ZXRtDnKYTFPEuwmlF93JJmPDpCrM6gD6AJWUK5wL1kYBawmmAkCnZJhI+lynQOUvtAJdXtEmQdt0C/kczOUIAywX5P6mxw3ZbzzGb63+YzcbInbnFvAgQDZ9xPD++LgiTbwuebVlvi0MtRVLpTH+UD+SPCPS9vhUv9PgPPOzXZxl4vv15bztuZ0rbLaKZQvFAZuYK+ggGa10ZTCnCcGsfpujBnfh+myngDV1sUznl+UufKZ"}, {"c": "3ZQFDL8O1ImXk2hYz0FW17ODmjtG3Ra8RvfPAx5gpaJz3DDvX64vSqt5klUpd4dnCrScKRMxY0t33SanDWPJJZPiM+L6AtIYchEoKK2UScMrvDvknQNssBNhqN7cLBjfNpHJpAFNazUR7dqLv39o/kNhjQzca9WKFvHCrCNEr+NQmlGQRiN2zKUqHoi4vL5SK7HgeSXtT8Gn0SQx6ORENTse6D2YMfc+nsaSnfaR6s2OYhCWQdVrLA3kfujvJeqahVcDOovXzkF+sD37LnZyGWp5D+F50koRQu82L8SiLmgl8mFMYyElk3FlwMrDXE6EyQ==", "m": "qNfdtWoivRjaQpGNeLxOIu4JSnz7Lc2MqfLsg3QKriFZvx0H1rh8hXeJaINUSsZEOBUurf7kz4SZ/SyYZSxJGKIm3Fw7NZWaRpixK+NQkk8eEfU4cRVHBeEFzhgYgcZuOOJw00qOpdADdygMjQRt0y/kZDrHZE2iX5X+gx0pIPL3Er7y/MKLYpHazlPHlEKStVbB57KlnTT+0qHY1Prtfp9sJJiJ7RXiUueHVJ61WfYAgOLbiiRG2Je9zZbpregz/76bZYVpXlUgJcHwmXfnmJOHhCAUpr8zxSHEgez13wTUmNZ7j0WUt6CIYYr2ZeaKMg=="}, {"c": "fH8O+aNAq+G48Lu8aoUoP4DLaMJaevDpZOS9OrV0A3UNGYAeiaK64VeBVgWFwTM1NLqY68DsC/UJ5q1zpoeRIK7nCb2IOlbT4o/Bee/DN6QMe10e8Ggv7IWpg+j2MYo2HmOkF+R3itCH4WzpxUFQV7Ip4IbGNmNDAvGg4SUjhaYPCgZIMjJ1GHcMiWuzgVwmToK2IHpxx7Hd+IQ3fL3KkBRQOwxP4Ab3PJS9NgCvbj7D1uRYSPOEzrTBxzV3xJBSUJaDDXuAcMlpRYSMuNus88GYM3vRNbU9ey9PxxW9K1lH75A5lthIW+btSNjvVew+/T4=", "m": "qNfdtWoivRjaQpGMeLxOIu4JSnz7Lc2frvioxHIHoiFbv0lT1Lxry2aSJYkeStZNIw1goOLinIDX8H/aYSlUEKI+0V9vfZ2RQZOnce04p1IICaxIcQ9WQPxDiQMExINlL/Fw00qDqNgfY3tDnlQsyyuhYjeVaUn/X7z01Qw0IPT7BPrl942RLceTnBjBwk6KuVSt+u7lwmb8reid9KjnZJN1ZrWV40PyErO5UNuzVLNEmvKalz5QgcWlwt3j+PR0sLLIK4g+DFAiK7SigSC3gsfAojoQ5blolQ/Ej/WxnhzVktQp21mZ8vCXdIXrZLuGbUc="}, {"c": "LvyRQJYFLI/TLLIuGeiHjwog3/Oi7fpMbBrhW8Gg8j6N+dXCS73s1h85N+r5a+P2kB5FdXC9WKfWB4Yri9UwBLl11FqYnSinRqKDMZMDMVU9bQDxwVYlC6KBGe2HTOVDKCAbE06aJgypb8F7Cyb9G/bjPsCMXkDQMrugHgYPFUPyPRZWZjJwsl1iHMafgOAoEW8NoyvKLHKtA29ilE/vUfSztToNUmpN+fHy+eF6rRlUCorm57gKjapy5FXfyBcDIuN2Ubbn9i9Vw/1AU8fIsWh724clhr878oL0Xc6fM6C4rv6JdiMY7nCkMW/cHEO1ipU57RX/TFxSE6qH", "m": "qNfdtWoivRjaQpGLeLxOIu4JSnz7Lc2VtPqhhSYOuCRP7ABTlaNmjjKIKYFXSsNZNBV6rP7/nITP8S3BJC1VBew72l47P5mbQY+nf74YowAWFe1uewgOBe8NikwZkMZhK/Q10w+MqMtNfzVPnVQhziLlNiuILES0DdW7shd7YfL2V7vk88KVd8XG00/bgEKStVbB57KlnTT+0LCd17LhZYUhP56Sqkz4SeHOXt+iVL8Akvjewz9B2I2p0Jbiqv1quODIac93XE1oNba6yTDYzYqPl3UG5b5vgB7Yh+mynh3alN0+1Q2j/reMdMTgb+jcJ19XENPXVDZ5IsjS"}, {"c": "KFsJicN8myTCXoi54STHYr35Fy8PACRZoIXxLr6S7V+BU8LD0+7fEWwBqJAD7+42KmICernSRxV0io3+dCE82hPWdQ/hRi/HJCx6hCbK9Aq8U5D3rxIQHnS/zqbw74iC9sfe+AifWcmMNRyNycnqvK3LXzsrRZyjgOT5zV7lOCIqufI3/E8c4n2wrh6pn8YspIm7GJPUR1Y6uTsf0Ym00T1oqOoiiMiEmsAN5fu5xGd83PSZrJDbJBH+PFkhLkYnAfMz06t0bSYhKwbRS/9Bw4v0J0BGi2ZXrDUYRdksKX4p9LG9N5KNeiw/j21KsMq8m+doA3k=", "m": "qNfdtWoivRjaQpGKeLxOIu4JSnz7Lc2frre7jGMdrm9FoxwHwrZ6iHrbPIRXSt9DPggupP/1nJXR8X/VYTRfGPByx1F0KpmPXdPiC6UVqAAWH+NzPgxKQPwGzhgYgcZqIuZ8zxnav9weZHtFllQ5zyLoZH+UZEm9C57p21p3IL76RvituMClbJCfy1/blkzF6VaL6vHih3G966jUwaiuZpllJ4jLqkbjXeGHVtnhUOcAg/rbjSJG1sfkg5Tu6r4n/bDuN50+Dk90YubyiHHwlMeWnjdVtq5ylwzMi6emzgjYk5EsklmZt6SMZcThfqnBPUlZX8c="}, {"c": "hYqz0Wt89SVQ/adHYRiVSNOffDaB7ARjlThxvGFmMyTO3DMsWaQqdH4l96hOShf1C80zEvdDpBZKHgDTxagQiCR+3r0QGgVpwMuRbW2Oq0fikdJiVMTYLRDom0u6qj3jRvLA1b7hNF+yJ6LzusBXesintWNXO8/F8pvzr+AQ3nnE+oA2IZG/UCIK/Gu7iBFqm1lbBivN1DXKsoFCfgS2XgkVE3da0ikllQBRtrsQDY8rAtvrEQZVU/344oqW7RVPCr07+dmYS/Lf+bghvds+x56ws/zV2QYQ2YBLVGuBMdbP3vIlChbvn3cwXOxZ9XxYIc2oT6y60UXYEXVYCYybYLyr2A==", "m": "qNfdtWoivRjaQpGJeLxOIu4JSnz7Lc2XrfPsiGMbvypOv0lG27MumGaaJIkSBNdbIhZvtfTjz8HY+DOYYS5eV/cilFB1fZOTS92yM6wTowATHqxsdhJRBeYMmx8VysZdJeN0xEqVo9xNfTRenVQoyTHkejCXaQy5Hoi7mRk1ZPn2V67//ZCZL8Xe0l6JhwTZ6laM4eanzmf8+KDZ1r/9YZNlZoWIqkz4Sb3MFJ7jWaICybaYtD5QioDox9njq7xkuOHPIp8/HRYndLTwiGLwyseVlzsB5bxyl03fhuL1zgjIgtgsmkGQqPLIIMbqJOqSbxgnHMnRT3llecrEe4pUTHLhww=="}, {"c": "2jSxKTr8W+jazIB3O0YjfI8FByWha1dGHYU47e5xmy9z8t98VIto+j3eCekqo8qx8b8PWgQ6/Xt5DN72jmHddPop/XwXJP4LUyXbqk+GLdT7GjG+00T5wEnBR8OSUU10owVzwSU9bcRvdWz+v11RGYecKHz8ZR9HHtdld2cPIeKo1ntPBfbiJ6OVKj7NiHiXzFxBgLWoQ92klMoh4K6npgA+uiuCggfeQUYukgJZwq6k", "m": "qNfdtWoivRjaQpGIeLxOIu4JSnz7Lc2Zr7ejlG4boy5QoQZL2rBnmGbcO8xVA9RYfUZloOHlnJPQ8zfMJDdSEvA3lFF+fY+RS5iyLONS6gBYGL06JFsAceYGzgMeiJ8pL/5wnQ6Vrs0CYntVlwFtxCbvNiyCaQymFo/zmg0vIP38V7vn6I2VbZHS2VTd3U6cuVSLvaG9hzaY+KDZ3f39MpRkIoKO7lC3WOGPT9uzH7Fd"}, {"c": "SK89pBBFrFQVk4KgBrqThIiV5yjs7ktZuoVMl/QH7CzcMwod/q1vTxyRtdo4ku/RNiR1NxQY+Rx6a4sbnraMck9UevuT4N12/7Y95H6TNiVfj4LIpNrN4CGvztk1YoIhVWFEqyH4ykqkTE7r/7rmdAfszOlnAEdec+sCXUjruKn5JZwTFXLy0t9JRjjll1SehyZnNLlk+dX5tKvsvNn0crB2QpENykguw+6CTNDdUkxbay0cN3kC6deCsNYKHebpj16cJqX25ALEG14rIAWe0c2twNdKbZT38RXaRf1eRxie2LJHBQ==", "m": "qNfdtWoivRjaQpGHeLxOIu4JSnz7Lc2Xr/LsgnQApm9ZugxVzPd+inuJaIhbGdNcIQNvt+Kx1ITL8X/ZaiQaHvFy2lxtOI7dXZinMe0RoUETHqI4ShRGRPdPzgoflsZ9IuI12wOIvs1NZDJBnVhtxmfxdzaVLESwDNvvgAo1ZfiyAqq5us7cIY2OngCJ0SXEuQWT5u30izS17eTP0bfsfpNyatGG5FG3VefOXd+1QrNTnPXRkHgX1MXqy4Sk4rw/ifreZ5o6DwdpafOghHP20I6Mk3xViqp4i03fhuL12gbUhJ95hg=="}, {"c": "4uGZWS6PA12W1PA9ZJxKb/jRzyoj/WjTeCYWYSwW1X4gRjzgNAniASMR4XmUhw2ccSof7sSKWnEyfJhYsRFqmz1HQDjvQfbSukdi1jQoYoswEl/Bawd/buAt/77SqjMSdBNrDeWsztLV07dpbTwO01tgtITOYX/f/79J0RvCHG3oA+xVAPY1aPovdScCYYqQqkxW7wpI2RIkYDgsQ+BTxy7D4HNsJtw2MMZsnylWDFUduot1AWORgWJqmRqWhmIitQvIh2dUDGXY9xIpgoMBrc+X35etPRS07Qxvc1JP6d+UCks=", "m": "qNfdtWoivRjaQpGGeLxOIu4JSnz7Lc2MqfLshmMcv2JRrQ1ClbVrjzKSJsxGAttfcQ5hsOL0kMHb8TzZcTNfV+w91lZ/JNyYWJiwf74co0UKA6xxcFtLUaBDugMejYFhPqBmnQWPud8EZHtFi1QsyzXkdzueLFuwFo/ymx97dPT3Bb+5us7cIY2OngCJ0TjY8AXD/ezoyjSz96jEhK3veZNyZoSXqkL/Wf3OStutUOdJhfPJwyBci4y8jZSq+L5177CBZ88cCQpzc7Tyhn34lseunzQB5a51gE3bh+u50R6V1Mw="}, {"c": "ZwcLIkuIuEX8tPNBQ4jiUdy8XFRDqTPexpU8VM1Pp1nvfL6ckS5vZFWQPoMFnoZ1Km8Zx/iOKMQAHNvlovK5QgZiwywwyhvf1WyZEkO48A4ejmES6ifYLVbAp0rcRe8DibQd30A4OAWVnxK1W/5lDUIQhpYPEtJppDP3z7E2Itdd4duxR7TR9LiuDrSUFCWkC+EIGAXjvrExbHCH2uinmtYzSSlu31V9kriCdqCUW/Jvf0JxAGT424MzxYjNhK7CcAXZpbN0oh4MR+lriffem4m2AEEwvUJOxjSpSh5jKT1PkufTm1virhkBP9pRS2l4hejDOihadc/+QIKGXWghfPkLCPQ=", "m": "qNfdtWoivRjaQpKPeLxOIu4JSnz7Lc2Lrvqpk24KuSocpQcHwb9nmDKTJ5lBD5JFJUZntrHw0JbY7SyYcylUA+cgmhlPNZndQpSlN7lQqU4WCax7cRZHVq4MgEwHjINnaspg0Aeb7dgDdHtomRAp3mfuZjqJLFi5Gtv/mhcpIPr9Bfrj8IeVccXS1V7HmgvY7VaO+u3kz3256uqfiPqsescjfNHF3l3+T7OGV8uyVLNIkuWalyFa2Iqug8LuvfEz/cvUMs0sHQF0J+DojDL61oLCgjoUsfpzgAjPnaemygjShMJ12QHRtbjWIt6iNJzAKhoCDcnRRzB5f8rJYYJeXjntnGA="}, {"c": "1D9AI8TQpIrDecRmCXHMVpE=", "m": "qNfdtWoitlSEQJqfIO4ZJP8="}], "tags": ["e76d483d7be56285", "3c5d8d4ffe48b46f", "f3f14b99f21c6339", "08b9f8792963273b", "6af89ea7c9b53a68", "a0588913f86e5aa2", "3db8b8451ca63791", "a846ba76935aca67", "2bc27bd73a426069", "e8a96fe95b72a156", "304a3a5629ee2eea", "8b166149b274e83d", "2cd69828b9033006", "a66fb5ae21c05fc7", "c14ad7b4cc1f4e90", "dc26804f01a4974d", "90ab971bd391c8ec", "6368411538126be2", "90db45e163e1445c", "ecbd6050a1200a43"], "photos": {"start": ["1ac968669d16.bin"], "found": ["e959a0926e76.bin", "4ed047864db4.bin", "ded6b4d37d8f.bin", "a6b908d9bef5.bin", "8fa2c6712cb2.bin", "721172315563.bin", "9b4968c10fb4.bin", "800499448ed0.bin", "2fd7bea0c623.bin", "c547a2c5d0b7.bin", "2b69f64e7be7.bin", "87f27230f8d7.bin", "0917ef9d5550.bin", "43c463c52086.bin", "59c4202a7464.bin", "6f6cb3446a1b.bin", "cd65f93b6bc9.bin", "521ebb4898b9.bin", "1ce225ea2e86.bin", "0883d4f14b6d.bin"], "end": ["113fb66acd2e.bin"]}};
+const TOTAL = 25, HIDDEN = 20, STORE = "suhani25-hunt-v1";
+
+/* ---- SHA-256 (plain JS, so the page needs nothing from the browser) ---- */
+const K256 = (() => {
+  const k = [], isPrime = n => { for (let i = 2; i * i <= n; i++) if (n % i === 0) return false; return true; };
+  for (let n = 2; k.length < 64; n++) if (isPrime(n)) k.push(Math.floor((Math.cbrt(n) % 1) * 4294967296) >>> 0);
+  return k;
+})();
+function sha256(bytes) {
+  const h = [0x6a09e667, 0xbb67ae85, 0x3c6ef372, 0xa54ff53a, 0x510e527f, 0x9b05688c, 0x1f83d9ab, 0x5be0cd19];
+  const len = bytes.length, padded = new Uint8Array(((len + 9 + 63) >> 6) << 6);
+  padded.set(bytes); padded[len] = 0x80;
+  const view = new DataView(padded.buffer);
+  view.setUint32(padded.length - 4, len * 8, false);
+  view.setUint32(padded.length - 8, Math.floor(len / 536870912), false);
+  const w = new Uint32Array(64), rotr = (x, n) => (x >>> n) | (x << (32 - n));
+  for (let off = 0; off < padded.length; off += 64) {
+    for (let i = 0; i < 16; i++) w[i] = view.getUint32(off + i * 4, false);
+    for (let i = 16; i < 64; i++) {
+      const s0 = rotr(w[i - 15], 7) ^ rotr(w[i - 15], 18) ^ (w[i - 15] >>> 3);
+      const s1 = rotr(w[i - 2], 17) ^ rotr(w[i - 2], 19) ^ (w[i - 2] >>> 10);
+      w[i] = (w[i - 16] + s0 + w[i - 7] + s1) >>> 0;
+    }
+    let [a, b, c, d, e, f, g, hh] = h;
+    for (let i = 0; i < 64; i++) {
+      const S1 = rotr(e, 6) ^ rotr(e, 11) ^ rotr(e, 25), ch = (e & f) ^ (~e & g);
+      const t1 = (hh + S1 + ch + K256[i] + w[i]) >>> 0;
+      const S0 = rotr(a, 2) ^ rotr(a, 13) ^ rotr(a, 22), maj = (a & b) ^ (a & c) ^ (b & c);
+      const t2 = (S0 + maj) >>> 0;
+      hh = g; g = f; f = e; e = (d + t1) >>> 0; d = c; c = b; b = a; a = (t1 + t2) >>> 0;
+    }
+    h[0] = (h[0] + a) >>> 0; h[1] = (h[1] + b) >>> 0; h[2] = (h[2] + c) >>> 0; h[3] = (h[3] + d) >>> 0;
+    h[4] = (h[4] + e) >>> 0; h[5] = (h[5] + f) >>> 0; h[6] = (h[6] + g) >>> 0; h[7] = (h[7] + hh) >>> 0;
+  }
+  const out = new Uint8Array(32), ov = new DataView(out.buffer);
+  h.forEach((x, i) => ov.setUint32(i * 4, x, false));
+  return out;
+}
+const enc = new TextEncoder(), dec = new TextDecoder();
+const norm = s => String(s).toUpperCase().replace(/[^A-Z0-9]/g, "");
+function keyFor(word) {
+  let k = sha256(enc.encode(HUNT.salt + "|" + norm(word)));
+  for (let i = 0; i < 1000; i++) k = sha256(k);
+  return k;
+}
+function concat(a, b) { const o = new Uint8Array(a.length + b.length); o.set(a); o.set(b, a.length); return o; }
+function unscramble(word, b64) {
+  const data = Uint8Array.from(atob(b64), ch => ch.charCodeAt(0)), k = keyFor(word), out = new Uint8Array(data.length);
+  for (let i = 0; i < data.length; i += 32) {
+    const n = i / 32, block = sha256(concat(k, Uint8Array.of(n >>> 24, (n >>> 16) & 255, (n >>> 8) & 255, n & 255)));
+    for (let j = 0; j < 32 && i + j < data.length; j++) out[i + j] = data[i + j] ^ block[j];
+  }
+  if (out[0] !== 83 || out[1] !== 50 || out[2] !== 53 || out[3] !== 124) return null; // "S25|"
+  try { return JSON.parse(dec.decode(out.subarray(4))); } catch (e) { return null; }
+}
+function tagIndex(word) {
+  const hex = Array.from(sha256(concat(keyFor(word), enc.encode("tag"))), b => b.toString(16).padStart(2, "0")).join("").slice(0, 16);
+  return HUNT.tags.indexOf(hex);
+}
+/* Step i holds clue i+1; the last step is the ending. Opens with the previous tag word or the family's rescue word. */
+function openStep(i, word) {
+  const s = HUNT.steps[i];
+  return s ? (unscramble(word, s.c) || unscramble(word, s.m)) : null;
+}
+
+/* ---- photos: encrypted files, opened with the key in her link (#k=...) ---- */
+const KEY_STORE = "suhani25-photo-key";
+function photoKey() {
+  const m = /k=([A-Za-z0-9_-]{20,})/.exec(location.hash);
+  try {
+    if (m) localStorage.setItem(KEY_STORE, m[1]);
+    return m ? m[1] : localStorage.getItem(KEY_STORE);
+  } catch (e) { return m ? m[1] : null; }
+}
+const photoCache = {};
+function loadPhoto(name) {
+  if (!name || !HUNT.photos || !window.crypto || !crypto.subtle) return Promise.resolve(null);
+  const k = photoKey();
+  if (!k) return Promise.resolve(null);
+  return photoCache[name] || (photoCache[name] = (async () => {
+    try {
+      const raw = Uint8Array.from(atob(k.replace(/-/g, "+").replace(/_/g, "/")), ch => ch.charCodeAt(0));
+      const key = await crypto.subtle.importKey("raw", raw, "AES-CTR", false, ["decrypt"]);
+      const res = await fetch("p/" + name);
+      if (!res.ok) return null;
+      const buf = new Uint8Array(await res.arrayBuffer());
+      const plain = new Uint8Array(await crypto.subtle.decrypt({ name: "AES-CTR", counter: buf.subarray(0, 16), length: 64 }, key, buf.subarray(16)));
+      if (plain[0] !== 0xff || plain[1] !== 0xd8) return null; // wrong key: not a JPEG
+      return URL.createObjectURL(new Blob([plain], { type: "image/jpeg" }));
+    } catch (e) { return null; }
+  })());
+}
+
+/* ---- state: words[i] opens step i ---- */
+let state = { words: [], hints: {}, celebrate: false };
+let current = null; // decoded payload of the step being shown
+
+function save() {
+  try { localStorage.setItem(STORE, JSON.stringify(state)); } catch (e) {}
+}
+const $ = id => document.getElementById(id);
+const found = () => Math.max(0, state.words.length - 1);
+function show(name) {
+  for (const v of ["start", "clue", "found", "end"]) $("view-" + v).hidden = v !== name;
+}
+function hintsUsed() { return Object.values(state.hints).reduce((a, b) => a + b, 0); }
+
+function render() {
+  const f = found();
+  const moons = $("moons"); moons.textContent = "";
+  for (let i = 1; i <= TOTAL; i++) {
+    if (i === HIDDEN + 1) { const gap = document.createElement("li"); gap.className = "gap"; moons.appendChild(gap); }
+    const li = document.createElement("li");
+    li.className = [i <= f ? "found" : "", i === f + 1 && state.words.length && f < HIDDEN && (!state.celebrate || f === 0) ? "now" : "", i > HIDDEN ? "dinner" : ""].join(" ").trim();
+    moons.appendChild(li);
+  }
+  $("count").textContent = f + " of " + TOTAL + " found" + (f < HIDDEN ? "" : " · 5 waiting at dinner");
+
+  if (!state.words.length) { show("start"); return; }
+  if (state.celebrate) {
+    $("found-title").textContent = f === 0 ? "You're in." : f === HIDDEN ? "That's all twenty." : "Found it.";
+    $("found-line").textContent = f === 0 ? "Happy 25th, Suhani. Twenty gifts are hiding around the house, and each one comes with a picture like this."
+      : f === HIDDEN ? "Every hidden gift is yours. One more thing to read."
+      : f + " down, " + (TOTAL - f) + " to go. Leave it somewhere safe and keep moving.";
+    $("next-btn").textContent = f === 0 ? "First clue" : f === HIDDEN ? "What happens now?" : "Next clue";
+    const img = $("found-photo"), moon = $("found-moon");
+    img.hidden = true; moon.hidden = false;
+    loadPhoto(HUNT.photos && (f === 0 ? (HUNT.photos.start || [])[0] : HUNT.photos.found[f - 1])).then(url => {
+      if (url && state.celebrate && found() === f) { img.src = url; img.hidden = false; moon.hidden = true; }
+    });
+    show("found"); return;
+  }
+  current = openStep(state.words.length - 1, state.words[state.words.length - 1]);
+  if (!current) { state.words = []; save(); show("start"); return; }
+  if (current.end) {
+    const h = hintsUsed();
+    $("end-hints").textContent = h === 0 ? "Hints used: none. Show-off." : "Hints used: " + h + " of " + HIDDEN * 2 + ".";
+    const gallery = $("end-gallery");
+    if (!gallery.childElementCount) (HUNT.photos ? HUNT.photos.end : []).forEach(name => loadPhoto(name).then(url => {
+      if (!url) return;
+      const im = document.createElement("img"); im.className = "photo"; im.alt = "A photo from the family album"; im.src = url;
+      gallery.appendChild(im);
+    }));
+    show("end"); return;
+  }
+  $("clue-num").textContent = "Clue " + current.n + " of " + TOTAL;
+  $("clue-text").textContent = current.clue;
+  const used = state.hints[current.n] || 0, box = $("hints"); box.textContent = "";
+  [current.h1, current.h2].slice(0, used).forEach((text, i) => {
+    const p = document.createElement("p"); p.className = "hint";
+    const tag = document.createElement("span"); tag.textContent = "Hint " + (i + 1);
+    p.append(tag, text); box.appendChild(p);
+  });
+  const btn = $("hint-btn");
+  btn.hidden = used >= 2;
+  btn.textContent = used === 0 ? "Give me a hint" : "Give me one more hint";
+  show("clue");
+}
+
+$("start-form").addEventListener("submit", e => {
+  e.preventDefault();
+  const word = $("start-word").value, msg = $("start-msg");
+  if (!norm(word)) { msg.textContent = "Type the starting word first."; return; }
+  // The starting word opens clue 1. A later tag word puts her back where she was.
+  for (let i = 0; i < HUNT.steps.length; i++) {
+    if (unscramble(word, HUNT.steps[i].c) || (i === 0 && unscramble(word, HUNT.steps[0].m))) {
+      state.words = Array(i).fill("-").concat([word]);
+      state.celebrate = i === 0; save(); $("start-word").value = ""; msg.textContent = ""; render(); return;
+    }
+  }
+  msg.textContent = "That isn't it. Ask your family for the starting word.";
+});
+
+$("tag-form").addEventListener("submit", e => {
+  e.preventDefault();
+  const word = $("tag-word").value, msg = $("tag-msg");
+  if (!norm(word)) { msg.textContent = "Type the word from the tag first."; return; }
+  const next = state.words.length;
+  if (openStep(next, word)) {
+    state.words.push(word); state.celebrate = true; save();
+    $("tag-word").value = ""; msg.textContent = ""; render(); window.scrollTo(0, 0); return;
+  }
+  const t = tagIndex(word);
+  if (t >= 0 && t + 1 < current.n) msg.textContent = "You've already used that one. This clue needs a new tag.";
+  else if (t >= 0) msg.textContent = "That tag belongs to a later clue. Put that gift back exactly where it was and keep looking.";
+  else msg.textContent = "That isn't the word. Check the tag again.";
+});
+$("hint-btn").addEventListener("click", () => {
+  state.hints[current.n] = Math.min(2, (state.hints[current.n] || 0) + 1); save(); render();
+});
+$("next-btn").addEventListener("click", () => { state.celebrate = false; save(); render(); window.scrollTo(0, 0); });
+
+/* Only the newest word is checked: after a resume the earlier ones are "-" placeholders. */
+function loadState(saved) {
+  let s = saved && saved.words ? saved : null;
+  if (!s) { try { s = JSON.parse(localStorage.getItem(STORE)); } catch (e) {} }
+  if (!s || !Array.isArray(s.words) || !s.words.length) return;
+  const last = s.words.length - 1;
+  if (!openStep(last, s.words[last])) return;
+  state = { words: s.words, hints: s.hints || {}, celebrate: !!s.celebrate };
+}
+
+/* ---- a still field of stars ---- */
+function drawStars() {
+  const c = $("stars"), dpr = Math.min(2, window.devicePixelRatio || 1);
+  c.width = innerWidth * dpr; c.height = innerHeight * dpr;
+  const ctx = c.getContext("2d"); let seed = 25;
+  const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  for (let i = 0; i < 90; i++) {
+    ctx.globalAlpha = 0.25 + rnd() * 0.6; ctx.fillStyle = i % 9 === 0 ? "#f6d77a" : "#dfe4ff";
+    ctx.beginPath(); ctx.arc(rnd() * c.width, rnd() * c.height, (0.4 + rnd() * 1.1) * dpr, 0, 6.3); ctx.fill();
+  }
+}
+drawStars(); addEventListener("resize", drawStars);
+
+function start(saved) { loadState(saved); render(); }
+window.claude?.hot?.snapshot?.(() => state);
+window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data ?? {});
+</script>
+</body>
+</html>
